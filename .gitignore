@@ -1,0 +1,7 @@
+.DS_Store
+*.tar.zst
+*.tar.gz
+out/
+data/
+vendor/
+ws/
