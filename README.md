@@ -64,9 +64,9 @@ Recording: [casts/02-json-simdjson-yyjson.cast](casts/02-json-simdjson-yyjson.ca
 
 ![Grep Benchmarks](charts/03-grep-trap.png)
 
-- **`--sort path` single-thread trap**: Passing `--sort path` forces `ripgrep` onto 1 thread (`1,458.11 ms` vs `184.71 ms` normal -- a **7.9x** slowdown). Without that trap, `rg -c` beats `bgrep -c --sort path` (`264.08 ms`) by **1.43x**.
-- **Single-file pure search (132 MB, `-j 1`, zero directory-walk syscalls)**: `bgrep-v3` `20.02 ms` vs `rg-v3` `21.84 ms` (**1.09x**).
-- **Matched-thread tree search (`-j 12`, Linux 6.12)**: `bgrep` leads `1.32x` on literal `PM_RESUME` (`142.60 ms` vs `188.58 ms`) and `1.11x` on literal-free regex (`360.62 ms` vs `399.57 ms`), primarily from lower directory-walk syscall time at **4-7x higher peak RSS** (`54-60 MiB` vs `12.8-23.8 MiB`).
+- **`--sort path` single-thread trap**: By design (documented in `rg --help` to keep streaming memory low), passing `--sort path` forces `ripgrep` onto 1 thread (`1,458.11 ms` vs `184.71 ms` default -- a **7.9x** slowdown; parallel sorted output in `rg` is `rg | sort`). Blood's own `benches/grep/BUILD.md` warns against passing `--sort path`, yet `results/v0.0.17/cli-suite.json` still included a `--sort path` row (`4.86x`) in its summary set.
+- **Fair unsorted single-file pure search (132 MB, `-j 1`, zero directory-walk syscalls)**: `bgrep-v3` `20.02 ms` vs `rg-v3` `21.84 ms` (**1.09x**).
+- **Fair unsorted matched-thread tree search (`-j 12`, Linux 6.12)**: `bgrep` leads `1.32x` on literal `PM_RESUME` (`142.60 ms` vs `188.58 ms`) and `1.11x` on literal-free regex (`360.62 ms` vs `399.57 ms`), primarily from lower directory-walk syscall time at **4-5x higher peak RSS** (`54-60 MiB` vs `12.8-23.8 MiB`).
 
 Recording: [casts/03-grep-ripgrep.cast](casts/03-grep-ripgrep.cast) | Receipts: `receipts/03_grep_*.json`
 
